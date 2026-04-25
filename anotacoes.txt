@@ -1,0 +1,117 @@
+Para a criacao da tabela, a criamos com a seguinte sintaxe
+
+CREATE TABLE students (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL
+);
+
+faco a tabela e atribuo os valores desejados iniciando tambem as regras deles como p tipo de dado, e os tratamentos desejados
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+para adicionarmos dados a essa tabela seguimos essa sintaxe
+
+INSERT INTO students (name) VALUES ('Walace')
+
+INSERT INTO students para inserir dentro da tabela desejada, (name) para a coluna desejada e o VALUES ('Walace') para o valor que desejo adicionar
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+para renomearmos uma tabela utilizamos essa sintaxe:
+ALTER TABLE students_address RENAME TO student_address
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- 1:1 (um pra um): Um aluno possui um endereco e um endereco possui um aluno
+
+CREATE TABLE student_address (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  students_id INTEGER UNIQUE NOT NULL,
+  street TEXT NOT NULL,
+  city TEXT NOT NULL
+ 
+  // com essa sintaxe vamos dizer ao sql que queremos conectar a coluna (students_id) com a tabela de students
+  FOREIGN KEY student_id REFERENCES students(id)
+)
+
+para adicionarmos dados a tabela de endereco de alunos, utilizamos essa sintaxe
+
+INSERT INTO student_address 
+(students_id, street, city)
+VALUES
+(2, 'Rua das Mina', 'Osasco')
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilizamos o INNER JOIN para conectar a tabela student para que possamos buscar as colunas disponiveis em comum
+
+renomeamos a tabela de address (AS) para que possamos atribuir um novo nome pois estamos utilizando duas tabelas onde tem informacoes ambiguas sendo assim podendo ter conflito e nao executando o codigo
+
+SELECT a.id, a.studants_id, s.name, a.street, a.city
+FROM student_address AS a
+INNER JOIN students AS s ON s.id = a.studants_id
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- Um curso tem MUITOS modulos: 1:N - Um para Muitos
+
+crio minha tabela para os modulos do curso
+
+CREATE TABLE course_modules(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  course_id INTEGER NOT NULL,
+
+  FOREIGN KEY (course_id) REFERENCES courses(id)
+)
+
+adiciono os modulos
+INSERT INTO course_modules 
+(name, course_id)
+values
+('Fundamentos do CSS', 2),
+('Layout com CSS', 2),
+('CSS Functions', 2);
+
+agora minha tabela de modulos do curso de css tem "muitos" de apenas "um" curso
+
+para filtrar minha tabela mostrando os dados desejado 
+
+SELECT m.id, m.name, m.course_id, c.name
+FROM course_modules AS m
+INNER JOIN courses AS c ON c.id = m.course_id
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- N:M - Muitos para Muitos
+
+students: 1 aluno pode fazer MUITOS cursos.
+courses: 1 curso pode ter MUITOS alunos
+
+crio minha tabela
+
+CREATE TABLE students_courses(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id INTEGER NOT NULL,
+  course_id INTEGER NOT NULL,
+
+  FOREIGN KEY (student_id) REFERENCES students(id)
+  FOREIGN KEY (course_id) REFERENCES courses(id)
+)
+
+adiciono o curso ao meu aluno
+
+INSERT INTO students_courses
+(student_id, course_id)
+VALUES
+(1, 7)
+
+minha tabela fica com o filtro relacional de muitos para muitos
+
+para uma pesquisa detalhada com os dados desejado
+
+SELECT sc.id, sc.student_id, s.name AS student_name, sc.course_id, c.name AS course_name
+FROM students_courses AS sc
+INNER JOIN students AS s ON s.id = sc.student_id
+INNER JOIN courses AS C ON c.id = sc.course_id
